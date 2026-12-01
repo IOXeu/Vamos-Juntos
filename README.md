@@ -9,8 +9,9 @@ Primeira versão do módulo compartilhado pelos produtos **Vamos Juntos Pessoal*
 - Upload de áudio existente.
 - Gravação pelo microfone em navegadores compatíveis.
 - Prévia do cartão e reprodução do áudio.
-- Exportação da imagem em PNG e do áudio em arquivo separado.
-- Compartilhamento nativo quando o navegador aceita os dois arquivos. Caso contrário, os arquivos são baixados e o WhatsApp é aberto para anexação manual.
+- **Enviar pelo WhatsApp:** usa o compartilhamento nativo do dispositivo para enviar imagem e áudio juntos e permitir a escolha do contato. O aplicativo não lê a agenda telefônica.
+- **Arquivar cartão e áudio:** gera um único ZIP com a imagem PNG e o áudio original.
+- Se o navegador não oferecer compartilhamento nativo de arquivos, o sistema baixa o ZIP e abre o WhatsApp para anexação manual.
 
 ## Como testar
 1. Extraia o ZIP.
@@ -21,7 +22,7 @@ Não requer instalação de dependências.
 
 ## Limitações desta versão
 - Não inclui síntese de voz por IA; aceita gravação humana ou arquivo de áudio pronto.
-- O envio direto de anexos pelo WhatsApp não é automatizado. O compartilhamento depende dos recursos do navegador/dispositivo; no fallback, o usuário anexa os dois arquivos.
+- O compartilhamento nativo depende do suporte do navegador e do sistema operacional. No fallback para computador/navegador incompatível, o usuário anexa o ZIP manualmente no WhatsApp.
 - Não há contas, banco de dados, hospedagem ou armazenamento permanente. O processamento ocorre localmente no navegador.
 - Modalidades B e C estão reservadas para etapas futuras.
 
