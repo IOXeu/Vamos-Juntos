@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172033">
+  <title>Vamos Juntos | Módulo de Voz</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">VJ</span><span><strong>Vamos Juntos</strong><small>Módulo de Voz · Modalidade A</small></span></a>
+    <span class="status"><i></i> Protótipo local</span>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <p class="eyebrow">CARTÃO + MENSAGEM DE VOZ</p>
+      <h1>Transforme uma mensagem em um presente.</h1>
+      <p>Monte seu cartão, grave ou adicione um áudio e prepare os dois arquivos para compartilhar.</p>
+    </section>
+    <div class="workspace">
+      <section class="panel">
+        <div class="panel-heading"><div><span class="step">01</span><h2>Personalize o cartão</h2></div><span class="muted">Imagem e mensagem</span></div>
+        <label class="field-label" for="product">Produto</label>
+        <select id="product" class="control">
+          <option value="pessoal">Vamos Juntos Pessoal</option>
+          <option value="empresas">Vamos Juntos Empresas</option>
+        </select>
+        <label class="field-label" for="cardTitle">Título do cartão</label>
+        <input id="cardTitle" class="control" maxlength="70" value="Uma mensagem especial">
+        <label class="field-label" for="message">Mensagem escrita</label>
+        <textarea id="message" class="control" rows="4" maxlength="500">Que este momento seja lembrado com carinho. Receba esta mensagem feita especialmente para você!</textarea>
+        <div class="counter"><span id="charCount">0</span>/500</div>
+        <label class="field-label" for="imageInput">Imagem do cartão</label>
+        <label class="upload-zone" for="imageInput"><span class="upload-icon">↑</span><strong>Escolher imagem</strong><small>JPG, PNG ou WEBP · até 10 MB</small><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <p id="imageName" class="file-note">Nenhuma imagem selecionada. Uma arte padrão será usada na prévia.</p>
+        <div class="panel-heading audio-heading"><div><span class="step">02</span><h2>Adicione a voz</h2></div><span class="muted">Áudio separado</span></div>
+        <div class="audio-actions">
+          <button id="recordBtn" class="button button-dark" type="button">● Gravar mensagem</button>
+          <label class="button button-light" for="audioInput">Adicionar áudio</label>
+          <input id="audioInput" type="file" accept="audio/*" hidden>
+        </div>
+        <p id="recordStatus" class="file-note" aria-live="polite">Grave pelo microfone ou selecione um arquivo de áudio.</p>
+        <audio id="audioPlayer" controls hidden></audio>
+        <div id="audioMeta" class="audio-meta" hidden></div>
+        <div class="privacy-note"><span>⌑</span><p><strong>Privacidade:</strong> nesta versão, os arquivos são processados localmente no navegador. Nada é enviado a um servidor.</p></div>
+      </section>
+      <aside class="panel preview-panel">
+        <div class="panel-heading"><div><span class="step">03</span><h2>Prévia do cartão</h2></div><span class="live-label"><i></i> Atualizada</span></div>
+        <article class="card-preview">
+          <div class="preview-image" id="previewImage"><div class="placeholder-art"><span>VAMOS</span><strong>JUNTOS</strong><small>UMA MENSAGEM ESPECIAL</small></div></div>
+          <div class="preview-copy">
+            <p class="preview-kicker" id="previewProduct">VAMOS JUNTOS PESSOAL</p>
+            <h3 id="previewTitle">Uma mensagem especial</h3>
+            <p id="previewMessage"></p>
+            <div class="voice-chip"><span class="sound-icon">♫</span><span><strong>Mensagem de voz</strong><small id="previewAudioStatus">Áudio ainda não adicionado</small></span></div>
+          </div>
+        </article>
+        <div class="export-block">
+          <h3>Prepare para compartilhar</h3>
+          <p>A imagem e o áudio serão exportados como arquivos separados.</p>
+          <button id="downloadImage" class="button button-outline" type="button">Baixar imagem do cartão</button>
+          <button id="downloadAudio" class="button button-outline" type="button" disabled>Baixar mensagem de voz</button>
+          <button id="shareBtn" class="button button-primary" type="button" disabled>Compartilhar pelo WhatsApp</button>
+          <p id="shareStatus" class="share-status" aria-live="polite"></p>
+        </div>
+      </aside>
+    </div>
+    <footer><span>Vamos Juntos</span><span>Primeira versão · Modalidade A</span></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

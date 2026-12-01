@@ -1,0 +1,14 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Segredos e configurações locais
+.env
+.env.*
+!.env.example
+
+# Dependências e builds futuras
+node_modules/
+dist/
+build/
