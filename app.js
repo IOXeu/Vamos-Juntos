@@ -30,7 +30,7 @@
     if(state.audioUrl) URL.revokeObjectURL(state.audioUrl);
     state.audioUrl=URL.createObjectURL(blob); audioPlayer.src=state.audioUrl; audioPlayer.hidden=false;
     $("audioMeta").hidden=false; $("audioMeta").textContent=`${name} · ${(blob.size/1048576).toFixed(2)} MB`;
-    $("downloadAudio").disabled=false; $("shareBtn").disabled=false; updatePreview();
+    $("archiveBtn").disabled=false; $("shareBtn").disabled=false; updatePreview();
   }
   audioInput.addEventListener("change",()=>{
     const file=audioInput.files?.[0]; if(!file)return;
@@ -99,23 +99,87 @@
     if(type.includes("mpeg")||type.includes("mp3"))return ".mp3";
     if(type.includes("ogg"))return ".ogg";if(type.includes("wav"))return ".wav";return ".webm";
   }
-  $("downloadImage").addEventListener("click",async()=>{try{downloadBlob(await makeCardBlob(),"cartao-vamos-juntos.png");$("shareStatus").textContent="Imagem preparada.";}catch{$("shareStatus").textContent="Não foi possível gerar a imagem.";}});
-  $("downloadAudio").addEventListener("click",()=>{if(state.audioBlob)downloadBlob(state.audioBlob,"mensagem-de-voz"+extensionFor(state.audioBlob.type));});
+  function crc32(bytes){
+    let crc=0xffffffff;
+    for(const byte of bytes){
+      crc^=byte;
+      for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+    }
+    return (crc^0xffffffff)>>>0;
+  }
+  function makeZip(files){
+    const encoder=new TextEncoder(),localParts=[],centralParts=[];
+    let offset=0;
+    const dosTime=new Date(),time=(dosTime.getHours()<<11)|(dosTime.getMinutes()<<5)|(dosTime.getSeconds()>>1);
+    const date=((Math.max(1980,dosTime.getFullYear())-1980)<<9)|((dosTime.getMonth()+1)<<5)|dosTime.getDate();
+    for(const file of files){
+      const name=encoder.encode(file.name),data=new Uint8Array(file.bytes),crc=crc32(data);
+      const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
+      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
+      lv.setUint16(8,0,true);lv.setUint16(10,time,true);lv.setUint16(12,date,true);
+      lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+      lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);
+      localParts.push(local,data);
+      const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
+      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+      cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,time,true);cv.setUint16(14,date,true);
+      cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+      cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+      cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);
+      central.set(name,46);centralParts.push(central);offset+=local.length+data.length;
+    }
+    const centralSize=centralParts.reduce((n,p)=>n+p.length,0);
+    const end=new Uint8Array(22),ev=new DataView(end.buffer);
+    ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+    ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+    ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+    return new Blob([...localParts,...centralParts,end],{type:"application/zip"});
+  }
+  async function buildArchive(){
+    if(!state.audioBlob)throw new Error("Adicione ou grave uma mensagem de voz antes de arquivar.");
+    const imageBlob=await makeCardBlob();
+    const audioName="mensagem-de-voz"+extensionFor(state.audioBlob.type);
+    return makeZip([
+      {name:"cartao-vamos-juntos.png",bytes:await imageBlob.arrayBuffer()},
+      {name:audioName,bytes:await state.audioBlob.arrayBuffer()}
+    ]);
+  }
+  $("archiveBtn").addEventListener("click",async()=>{
+    const button=$("archiveBtn");button.disabled=true;button.textContent="Preparando arquivo...";
+    try{
+      const zip=await buildArchive();
+      downloadBlob(zip,"vamos-juntos-cartao-e-audio.zip");
+      $("shareStatus").textContent="Arquivo ZIP criado com a imagem do cartão e a mensagem de voz.";
+    }catch(err){$("shareStatus").textContent=err.message||"Não foi possível arquivar os arquivos.";}
+    finally{button.disabled=!state.audioBlob;button.textContent="Arquivar cartão e áudio";}
+  });
   $("shareBtn").addEventListener("click",async()=>{
     if(!state.audioBlob)return;
+    const button=$("shareBtn");button.disabled=true;button.textContent="Preparando envio...";
+    let whatsappWindow=null;
     try{
       const imageBlob=await makeCardBlob();
       const imageFile=new File([imageBlob],"cartao-vamos-juntos.png",{type:"image/png"});
       const audioFile=new File([state.audioBlob],"mensagem-de-voz"+extensionFor(state.audioBlob.type),{type:state.audioBlob.type||"audio/webm"});
-      if(navigator.canShare?.({files:[imageFile,audioFile]})){
-        await navigator.share({title:title.value||"Cartão Vamos Juntos",text:"Receba este cartão e sua mensagem de voz!",files:[imageFile,audioFile]});
-        $("shareStatus").textContent="Selecione WhatsApp ou outro destino na janela de compartilhamento.";
+      if(navigator.share&&navigator.canShare?.({files:[imageFile,audioFile]})){
+        await navigator.share({
+          title:title.value||"Cartão Vamos Juntos",
+          text:"Receba este cartão e sua mensagem de voz!",
+          files:[imageFile,audioFile]
+        });
+        $("shareStatus").textContent="Compartilhamento aberto. Escolha WhatsApp e depois o contato para enviar os dois arquivos.";
       }else{
-        downloadBlob(imageBlob,imageFile.name);downloadBlob(state.audioBlob,audioFile.name);
-        window.open("https://wa.me/?text="+encodeURIComponent("Preparei um cartão especial para você! Estou enviando a imagem e a mensagem de voz em arquivos separados."),"_blank","noopener");
-        $("shareStatus").textContent="Arquivos baixados. Anexe os dois manualmente à conversa do WhatsApp.";
+        whatsappWindow=window.open("https://wa.me/?text="+encodeURIComponent("Preparei um cartão especial para você! Vou anexar a imagem e a mensagem de voz."),"_blank","noopener");
+        const zip=await buildArchive();
+        downloadBlob(zip,"vamos-juntos-cartao-e-audio.zip");
+        $("shareStatus").textContent="Este navegador não compartilha arquivos diretamente. O ZIP foi arquivado; no WhatsApp, escolha o contato e anexe esse arquivo.";
+        if(!whatsappWindow)$("shareStatus").textContent+=" Se o WhatsApp não abriu, abra-o manualmente.";
       }
-    }catch(err){if(err.name!=="AbortError")$("shareStatus").textContent="Compartilhamento indisponível. Baixe os arquivos separadamente.";}
+    }catch(err){
+      if(err.name==="AbortError")$("shareStatus").textContent="Compartilhamento cancelado. Nenhum arquivo foi enviado.";
+      else $("shareStatus").textContent="Não foi possível compartilhar agora. Use “Arquivar cartão e áudio” e anexe o ZIP no WhatsApp.";
+      if(whatsappWindow&&!whatsappWindow.closed)whatsappWindow.close();
+    }finally{button.disabled=!state.audioBlob;button.textContent="Enviar pelo WhatsApp";}
   });
   updatePreview();
 })();
