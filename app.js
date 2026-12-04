@@ -73,11 +73,11 @@
         ctx.fillStyle=overlay;ctx.fillRect(0,900,1200,600);
         ctx.textAlign="left";
         ctx.fillStyle="#e7c982";ctx.font="bold 23px Arial";
-        ctx.fillText(product.value==="empresas"?"VAMOS JUNTOS EMPRESAS":"VAMOS JUNTOS PESSOAL",76,1160);
+        ctx.fillText(product.value==="empresas"?"VAMOS JUNTOS EMPRESAS":"VAMOS JUNTOS PESSOAL",76,1125);
         ctx.fillStyle="#fff0d5";ctx.font="bold 54px Georgia";
-        wrapText(ctx,title.value.trim()||"Uma mensagem especial",76,1235,1048,62,2);
-        ctx.fillStyle="#f5eaf2";ctx.font="29px Georgia";
-        wrapText(ctx,message.value.trim()||"Sua mensagem aparecerá aqui.",76,1370,1048,39,3);
+        wrapText(ctx,title.value.trim()||"Uma mensagem especial",76,1200,1048,62,2);
+        ctx.fillStyle="#f5eaf2";ctx.font="24px Georgia";
+        wrapText(ctx,message.value.trim()||"Sua mensagem aparecerá aqui.",76,1320,1048,32,3);
         ctx.fillStyle="#c6a45a";ctx.beginPath();ctx.arc(91,1460,17,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#24182d";ctx.font="bold 23px Arial";ctx.textAlign="center";ctx.fillText("♫",91,1468);
         ctx.fillStyle="#f7e8f1";ctx.textAlign="left";ctx.font="bold 19px Arial";
