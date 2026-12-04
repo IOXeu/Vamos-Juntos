@@ -64,29 +64,45 @@
     return new Promise((resolve,reject)=>{
       const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=1500;
       const ctx=canvas.getContext("2d");
-      const finish=()=>{
-        ctx.fillStyle="#fff";ctx.fillRect(0,660,1200,840);
-        ctx.fillStyle="#3157c8";ctx.font="bold 24px Arial";ctx.textAlign="left";
-        ctx.fillText(product.value==="empresas"?"VAMOS JUNTOS EMPRESAS":"VAMOS JUNTOS PESSOAL",85,745);
-        ctx.fillStyle="#172033";ctx.font="bold 58px Georgia";
-        wrapText(ctx,title.value.trim()||"Uma mensagem especial",85,850,1030,72,2);
-        ctx.fillStyle="#505b6e";ctx.font="34px Georgia";
-        wrapText(ctx,message.value.trim()||"Sua mensagem aparecerá aqui.",85,1010,1030,52,7);
-        ctx.fillStyle="#3157c8";ctx.beginPath();ctx.arc(105,1390,28,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle="#fff";ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText("♫",105,1400);
-        ctx.fillStyle="#172033";ctx.textAlign="left";ctx.font="bold 25px Arial";ctx.fillText("Mensagem de voz em arquivo separado",155,1400);
+      const drawInvitation=()=>{
+        // A arte ocupa o cartão inteiro; os dados ficam em uma faixa discreta sobre a imagem.
+        const overlay=ctx.createLinearGradient(0,930,0,1500);
+        overlay.addColorStop(0,"rgba(25,13,32,0)");
+        overlay.addColorStop(.22,"rgba(25,13,32,.58)");
+        overlay.addColorStop(1,"rgba(18,9,25,.96)");
+        ctx.fillStyle=overlay;ctx.fillRect(0,900,1200,600);
+        ctx.textAlign="left";
+        ctx.fillStyle="#e7c982";ctx.font="bold 23px Arial";
+        ctx.fillText(product.value==="empresas"?"VAMOS JUNTOS EMPRESAS":"VAMOS JUNTOS PESSOAL",76,1160);
+        ctx.fillStyle="#fff0d5";ctx.font="bold 54px Georgia";
+        wrapText(ctx,title.value.trim()||"Uma mensagem especial",76,1235,1048,62,2);
+        ctx.fillStyle="#f5eaf2";ctx.font="29px Georgia";
+        wrapText(ctx,message.value.trim()||"Sua mensagem aparecerá aqui.",76,1370,1048,39,3);
+        ctx.fillStyle="#c6a45a";ctx.beginPath();ctx.arc(91,1460,17,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#24182d";ctx.font="bold 23px Arial";ctx.textAlign="center";ctx.fillText("♫",91,1468);
+        ctx.fillStyle="#f7e8f1";ctx.textAlign="left";ctx.font="bold 19px Arial";
+        ctx.fillText("Mensagem de voz",122,1467);
         canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Falha ao gerar imagem")),"image/png");
       };
       if(state.imageUrl){
-        const img=new Image();img.onload=()=>{
-          const scale=Math.max(1200/img.width,660/img.height),w=img.width*scale,h=img.height*scale;
-          ctx.save();ctx.beginPath();ctx.rect(0,0,1200,660);ctx.clip();ctx.drawImage(img,(1200-w)/2,(660-h)/2,w,h);ctx.restore();finish();
-        };img.onerror=reject;img.src=state.imageUrl;
+        const img=new Image();
+        img.onload=()=>{
+          const scale=Math.max(1200/img.width,1500/img.height),w=img.width*scale,h=img.height*scale;
+          ctx.save();ctx.beginPath();ctx.rect(0,0,1200,1500);ctx.clip();
+          ctx.drawImage(img,(1200-w)/2,(1500-h)/2,w,h);ctx.restore();
+          drawInvitation();
+        };
+        img.onerror=reject;img.src=state.imageUrl;
       }else{
-        const grad=ctx.createLinearGradient(0,0,1200,660);grad.addColorStop(0,"#18233e");grad.addColorStop(1,"#6678b4");
-        ctx.fillStyle=grad;ctx.fillRect(0,0,1200,660);ctx.fillStyle="rgba(255,255,255,.12)";
-        ctx.beginPath();ctx.arc(180,120,300,0,Math.PI*2);ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";
-        ctx.font="38px Arial";ctx.fillText("VAMOS JUNTOS",600,300);ctx.font="bold 100px Georgia";ctx.fillText("Uma mensagem",600,410);finish();
+        const grad=ctx.createLinearGradient(0,0,1200,1500);
+        grad.addColorStop(0,"#281832");grad.addColorStop(.52,"#765486");grad.addColorStop(1,"#3a2345");
+        ctx.fillStyle=grad;ctx.fillRect(0,0,1200,1500);
+        ctx.fillStyle="rgba(233,184,207,.18)";ctx.beginPath();ctx.arc(210,240,330,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="rgba(198,164,90,.16)";ctx.beginPath();ctx.arc(1030,650,360,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle="#f2dcae";ctx.textAlign="center";ctx.font="bold 82px Georgia";
+        ctx.fillText("VAMOS JUNTOS",600,590);
+        ctx.font="26px Arial";ctx.fillStyle="#f2dce9";ctx.fillText("UM CONVITE ESPECIAL",600,650);
+        drawInvitation();
       }
     });
   }
