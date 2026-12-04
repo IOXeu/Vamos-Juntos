@@ -59,3 +59,9 @@ textarea.control{resize:vertical;line-height:1.5}.counter{text-align:right;color
 footer{display:flex;justify-content:space-between;color:#9c8ca3;font-size:10px;padding:22px 2px 0}
 @media(max-width:800px){.workspace{grid-template-columns:1fr}.preview-panel{position:static}.shell{padding-top:30px}}
 @media(max-width:480px){.topbar{padding:0 16px}.status{display:none}.shell{padding-left:14px;padding-right:14px}.panel{padding:18px}.muted{display:none}footer{gap:12px;flex-direction:column}.preview-copy{padding:17px}.preview-copy h3{font-size:23px}}
+
+/* Hierarquia de marca e textos no cartão */
+.preview-brand{margin:0 0 8px;color:#f2dcae;font:bold clamp(25px,3vw,34px)/1 Georgia,serif;letter-spacing:.045em}
+.card-preview[data-product="empresas"] .preview-brand{display:none}
+.card-preview[data-product="empresas"] .preview-copy h3{font-size:clamp(25px,2.8vw,34px)}
+.card-preview[data-product="pessoal"] .preview-copy h3{font-size:clamp(19px,2vw,24px)}
