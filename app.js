@@ -7,7 +7,10 @@
   function updatePreview() {
     $("previewTitle").textContent = title.value.trim() || "Uma mensagem especial";
     $("previewMessage").textContent = message.value.trim() || "Sua mensagem aparecerá aqui.";
-    $("previewProduct").textContent = product.value === "empresas" ? "VAMOS JUNTOS EMPRESAS" : "VAMOS JUNTOS PESSOAL";
+    $("previewProduct").textContent = "";
+    $("previewProduct").hidden = true;
+    $("cardPreview").dataset.product = product.value;
+    $("previewBrand").hidden = product.value !== "pessoal";
     $("charCount").textContent = message.value.length;
     $("previewAudioStatus").textContent = state.audioBlob ? "Áudio pronto para compartilhar" : "Áudio ainda não adicionado";
   }
@@ -72,12 +75,21 @@
         overlay.addColorStop(1,"rgba(18,9,25,.96)");
         ctx.fillStyle=overlay;ctx.fillRect(0,900,1200,600);
         ctx.textAlign="left";
-        ctx.fillStyle="#e7c982";ctx.font="bold 23px Arial";
-        ctx.fillText(product.value==="empresas"?"VAMOS JUNTOS EMPRESAS":"VAMOS JUNTOS PESSOAL",76,1125);
-        ctx.fillStyle="#fff0d5";ctx.font="bold 54px Georgia";
-        wrapText(ctx,title.value.trim()||"Uma mensagem especial",76,1200,1048,62,2);
-        ctx.fillStyle="#f5eaf2";ctx.font="24px Georgia";
-        wrapText(ctx,message.value.trim()||"Sua mensagem aparecerá aqui.",76,1320,1048,32,3);
+        if(product.value==="pessoal"){
+          // PESSOAL: marca em destaque; textos do convite em áreas menores e reservadas.
+          ctx.fillStyle="#f2dcae";ctx.font="bold 48px Georgia";
+          ctx.fillText("VAMOS JUNTOS",76,1125);
+          ctx.fillStyle="#fff0d5";ctx.font="bold 34px Georgia";
+          wrapText(ctx,title.value.trim()||"Uma mensagem especial",76,1200,1048,40,2);
+          ctx.fillStyle="#f5eaf2";ctx.font="22px Georgia";
+          wrapText(ctx,message.value.trim()||"Sua mensagem aparecerá aqui.",76,1305,1048,30,3);
+        }else{
+          // EMPRESAS: sem marca da plataforma; áreas reservadas para textos escolhidos pelo lojista.
+          ctx.fillStyle="#fff0d5";ctx.font="bold 48px Georgia";
+          wrapText(ctx,title.value.trim()||" ",76,1190,1048,56,2);
+          ctx.fillStyle="#f5eaf2";ctx.font="26px Georgia";
+          wrapText(ctx,message.value.trim()||" ",76,1320,1048,34,3);
+        }
         ctx.fillStyle="#c6a45a";ctx.beginPath();ctx.arc(91,1460,17,0,Math.PI*2);ctx.fill();
         ctx.fillStyle="#24182d";ctx.font="bold 23px Arial";ctx.textAlign="center";ctx.fillText("♫",91,1468);
         ctx.fillStyle="#f7e8f1";ctx.textAlign="left";ctx.font="bold 19px Arial";
